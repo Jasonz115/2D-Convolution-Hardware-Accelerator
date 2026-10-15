@@ -1,1 +1,60 @@
+//just copy pasting the entire unpipe mac code here for now just need to implement a register between mult and add
 
+module mac #(
+	parameter WIDTH = 16,
+	parameter ACCW = 48
+)(
+	input signed [WIDTH-1:0] input0, input1, init_value,
+	input [6:0] Q,
+	output logic signed [WIDTH-1:0] out,
+	input clk, reset, init_acc, input_valid		  
+	  
+);	 
+
+logic signed [ACCW-1:0] accumulator;	//the accum memory 
+logic signed [2*WIDTH-1:0] product;	 //product memory  cause it has to be 2*WIDTH
+assign product = input0 * input1;  //calculate the product of MAC operation
+
+always_ff @(posedge clk) begin //accumm	 
+	
+	if (reset == 1)			 //reset is 1 than accum is 0
+		accumulator <= 0;
+	else if (init_acc == 1)  //init_acc then accum is whatever value init_value is
+		accumulator <= init_value;
+	else if (input_valid == 1)		//if input_valid is then calculate the new accumulator using product and add previous accumm
+		accumulator <= product + accumulator;	//add previous accum to product to get new accum value
+	
+end
+
+		
+logic [6:0] Q_reg;	//stores the previous Q value
+
+always_ff @(posedge clk) begin // Q register
+	if (reset == 1)
+		Q_reg <= 0;		   //if reset is high then q is 0
+	else if (input_valid == 1) 
+		Q_reg <= Q;		   //if input_valid is 1 then Q_reg update new value
+	else if (input_valid == 0)
+		Q_reg <= Q_reg;	  //otherwise Q_reg retains previous Q value
+						 
+end								 
+
+logic signed [ACCW-1:0] shifted_value;
+
+assign shifted_value = accumulator >>> Q_reg; 	 //the accumulator shifted right by  Q value
+localparam signed [ACCW-1:0] MAXOUT = (1 <<< (WIDTH-1)) - 1;
+localparam signed [ACCW-1:0] MINOUT = -(1 <<< (WIDTH-1));
+
+always_comb begin //shift and saturation
+	if (shifted_value > MAXOUT)
+		out = MAXOUT; 	   // if shifted_value is greater than 127, out maxout at 127 
+		
+	else if (shifted_value < MINOUT)
+		out = MINOUT;	 // if it less than -128 than out is minout at -128  
+	else 
+		out = shifted_value;   //otherwise shifted_value = out
+end			   
+
+
+
+endmodule
