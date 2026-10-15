@@ -1,6 +1,4 @@
-//just copy pasting the entire unpipe mac code here for now just need to implement a register between mult and add
-
-module mac #(
+module mac_pipe #(
 	parameter WIDTH = 16,
 	parameter ACCW = 48
 )(
@@ -13,8 +11,19 @@ module mac #(
 
 logic signed [ACCW-1:0] accumulator;	//the accum memory 
 logic signed [2*WIDTH-1:0] product;	 //product memory  cause it has to be 2*WIDTH
-assign product = input0 * input1;  //calculate the product of MAC operation
 
+always_comb begin
+	product = input0 * input1;  //calculate the product of MAC operation	out side the memory cause different memory size
+end
+
+logic signed[2*WIDTH-1:0] pipe_reg;
+always_ff @(posedge clk) begin //pipeline reg
+	if (reset)
+		pipe_reg <= 0;
+	else 
+		pipe_reg <= product;
+end
+				
 always_ff @(posedge clk) begin //accumm	 
 	
 	if (reset == 1)			 //reset is 1 than accum is 0
@@ -22,11 +31,10 @@ always_ff @(posedge clk) begin //accumm
 	else if (init_acc == 1)  //init_acc then accum is whatever value init_value is
 		accumulator <= init_value;
 	else if (input_valid == 1)		//if input_valid is then calculate the new accumulator using product and add previous accumm
-		accumulator <= product + accumulator;	//add previous accum to product to get new accum value
+		accumulator <= pipe_reg + accumulator;	//add previous accum to product to get new accum value
 	
 end
 
-		
 logic [6:0] Q_reg;	//stores the previous Q value
 
 always_ff @(posedge clk) begin // Q register
@@ -41,7 +49,10 @@ end
 
 logic signed [ACCW-1:0] shifted_value;
 
-assign shifted_value = accumulator >>> Q_reg; 	 //the accumulator shifted right by  Q value
+always_comb begin
+	assign shifted_value = accumulator >>> Q_reg; 	 //the accumulator shifted right by  Q value   
+end 
+
 localparam signed [ACCW-1:0] MAXOUT = (1 <<< (WIDTH-1)) - 1;
 localparam signed [ACCW-1:0] MINOUT = -(1 <<< (WIDTH-1));
 
