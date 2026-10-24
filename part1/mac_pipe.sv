@@ -23,6 +23,14 @@ always_ff @(posedge clk) begin //pipeline reg
 	else 
 		pipe_reg <= product;
 end
+
+//since values need to be delayed since we added another cycle
+//aka now there is an extra Q_reg2 and a pipe_reg for products
+//we need to delay the timings for the input_valid a cycle too
+logic input_valid_reg;
+always_ff @(posedge clk) begin
+	input_valid_reg <= input_valid;
+end
 				
 always_ff @(posedge clk) begin //accumm	 
 	
@@ -30,27 +38,31 @@ always_ff @(posedge clk) begin //accumm
 		accumulator <= 0;
 	else if (init_acc == 1)  //init_acc then accum is whatever value init_value is
 		accumulator <= init_value;
-	else if (input_valid == 1)		//if input_valid is then calculate the new accumulator using product and add previous accumm
+	else if (input_valid_reg == 1)		//if input_valid is then calculate the new accumulator using product and add previous accumm
 		accumulator <= pipe_reg + accumulator;	//add previous accum to product to get new accum value
 	
 end
 
 logic [6:0] Q_reg;	//stores the previous Q value
+logic [6:0] Q_reg2;	//Needed since we added the pipe_reg for product, delaying by 1 cycle
 
 always_ff @(posedge clk) begin // Q register
 	if (reset == 1)
 		Q_reg <= 0;		   //if reset is high then q is 0
-	else if (input_valid == 1) 
+		Q_reg2 <= 0;
+	else if (input_valid_reg == 1) 
 		Q_reg <= Q;		   //if input_valid is 1 then Q_reg update new value
-	else if (input_valid == 0)
+		Q_reg2 <= Q_reg;
+	else if (input_valid_reg == 0)
 		Q_reg <= Q_reg;	  //otherwise Q_reg retains previous Q value
+		Q_reg2 <= Q_reg2;
 						 
 end								 
 
 logic signed [ACCW-1:0] shifted_value;
 
 always_comb begin
-	assign shifted_value = accumulator >>> Q_reg; 	 //the accumulator shifted right by  Q value   
+	assign shifted_value = accumulator >>> Q_reg2; 	 //the accumulator shifted right by  Q value   
 end 
 
 localparam signed [ACCW-1:0] MAXOUT = (1 <<< (WIDTH-1)) - 1;
