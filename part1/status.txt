@@ -1,0 +1,36 @@
+Part 1 status report:
+
+Simulation:
+both mac and mac pipe pass the simulation using the following test parameters:
+
+for pipe:               
+./simParams1 16 48 1 0
+./simParams1 2 4 1 0                
+./simParams1 31 80 1 0
+./simParams1 16 32 1 0
+./simParams1 8 80 1 0
+
+for unpipe:
+
+./simParams1 16 48 0 0
+./simParams1 2 4 0 0
+./simParams1 31 80 0 0
+./simParams1 16 32 0 0
+./simParams1 8 80 0 0
+
+The testbench checked the mac unit following requirement which are multiplication and accumulation behavior, signed arithmetic, initialization and reset behavior, input_valid control, arithmetic right shifting using Q, and saturation. It also check timing of results for the mac pipelined.
+
+Synthesis:
+
+Both mac and mac pipe sucessfully synthesized and met clock restriant. I tested the minimum clock period needed for each design to pass, for mac unpipe
+as long as it greater than 1.3ns it will not violate. For mac pipe as long it greater than 1.18 ns it will not violate. 
+
+Error:
+One warning we did get is the LINT-1 which was no longer reported after synthesis optimization when I put check_design after the compile ultra in the 
+nano runsynth.tcl
+where it 
+
+check_design
+compile_ultra
+check_design
+

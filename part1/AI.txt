@@ -1,0 +1,4 @@
+AI usage:
+
+-understanding the background knowledge of the MAC unit mainly convolution and accumulator to get a more understanding of it
+-systemverilog syntax 
