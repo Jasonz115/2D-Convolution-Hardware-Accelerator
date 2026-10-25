@@ -47,22 +47,23 @@ logic [6:0] Q_reg;	//stores the previous Q value
 logic [6:0] Q_reg2;	//Needed since we added the pipe_reg for product, delaying by 1 cycle
 
 always_ff @(posedge clk) begin // Q register
-	if (reset == 1)
+	if (reset == 1) 
 		Q_reg <= 0;		   //if reset is high then q is 0
-		Q_reg2 <= 0;
-	else if (input_valid_reg == 1) 
-		Q_reg <= Q;		   //if input_valid is 1 then Q_reg update new value
-		Q_reg2 <= Q_reg;
-	else if (input_valid_reg == 0)
-		Q_reg <= Q_reg;	  //otherwise Q_reg retains previous Q value
-		Q_reg2 <= Q_reg2;
-						 
-end								 
+	else if (input_valid == 1) 
+		Q_reg <= Q;		   //if input_valid is 1 then Q_reg update new value  						 
+end		
+
+always_ff @(posedge clk) begin		//Q_reg2 register
+	if (reset == 1)  
+		Q_reg2 <= 0;				// if reset is high then Q_reg2 is 0
+	else if (input_valid_reg ==1)
+		Q_reg2 <= Q_reg;			// if input_valid_reg is 1 then Q_reg2 updates with Q_reg
+end 
 
 logic signed [ACCW-1:0] shifted_value;
 
 always_comb begin
-	assign shifted_value = accumulator >>> Q_reg2; 	 //the accumulator shifted right by  Q value   
+	shifted_value = accumulator >>> Q_reg2; 	 //the accumulator shifted right by  Q value   
 end 
 
 localparam signed [ACCW-1:0] MAXOUT = (1 <<< (WIDTH-1)) - 1;
