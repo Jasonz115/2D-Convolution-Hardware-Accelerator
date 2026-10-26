@@ -36,8 +36,6 @@ check_design
 
 Part 2 status report:
 
-Part 2 Status Report
-
 The simulation test was successful for all the following paramater I tested
 
 ./simParams2 24 9 8 4 1 1 0
