@@ -86,38 +86,47 @@ module input_mems #(
     logic W_wr_en;
 
 
-    always_comb begin
+    always_comb begin			 //FSM
 
-        W_wr_en = 0;
+        W_wr_en = 0;	//default assignment
         X_wr_en = 0;
-
-        if (AXIS_TVALID && AXIS_TREADY) begin
-            case (state)
-                IDLE_state: begin
-                    if (new_W) begin
-                        W_wr_en = 1;
-                        W_addr = 0;
-                    end else begin
-                        X_wr_en = 1;
-                        X_addr = 0;
+		W_addr = 0;
+		X_addr = 0;
+	  		case (state) 
+                IDLE_state: begin	//// idle state wait for first incoming value
+					if (AXIS_TVALID && AXIS_TREADY)	begin //handshake occur
+                   		if(new_W) begin	  // check for new_W 
+                        	W_wr_en = 1;   //enable write for w
+                        	W_addr = 0;
+                    end else begin		  // if no new_w enable write for x
+                        	X_wr_en = 1;
+                        	X_addr = 0;
                     end
                 end
-                W_state: begin
-                    W_wr_en = 1;
-                    W_addr = row_count * K + col_count;
+			end
+                W_state: begin	  //W state = loads the weight matrix
+                    
+                    W_addr = row_count * K + col_count;	   //calculates w memory address dont care if handshake occur
+					if (AXIS_TVALID && AXIS_TREADY) 	   //handshake occur write enable for W
+						W_wr_en = 1;
                 end
-                B_state:
-                X_state: begin
-                    X_wr_en = 1;
-                    X_addr = row_count * R + col_count;
+                B_state:begin
+					W_wr_en = 0;
+					X_wr_en = 0;//no memory write when bias load
+				
+				end 
+				
+                X_state: begin 	
+                    X_addr = row_count * C + col_count;	   //calculates the x memory address dont care about if whether a handshake occurs.
+					if (AXIS_TVALID && AXIS_TREADY)		  //handshake occur then write enable for X
+						X_wr_en = 1;					
                 end
-                Inputs_loaded_state: begin 
+                Inputs_loaded_state: begin 		  //
                     X_addr = X_read_addr;
                     W_addr = W_read_addr;
                 end
             endcase
         end
-    end
 
     always_ff @(posedge clk) begin
 		
@@ -141,28 +150,28 @@ module input_mems #(
 
 				state <= W_state;
 
-				if (row_count == K-1 && col_count == K-1) begin
+				if (row_count == K-1 && col_count == K-1) begin	   //check if it the final weight W[K-1][K-1] Both has to be the same
 					state <= B_state;
 					row_count <= 0;
 					col_count <= 0;
-				end else if (col_count == K-1) begin
+				end else if (col_count == K-1) begin	//check if it the last column of that row if it is then reset col and increment row count
 					row_count <= row_count + 1;
 					col_count <= 0;
 				end else
 					col_count <= col_count + 1;
 
-				if (row_count == 0 && col_count == 0 && new_W) begin
+				if (state == IDLE_state && new_W) begin
 					S_reg <= TUSER_S;
 					Q_reg <= TUSER_Q;
 				end
 			end
 			
 			//Technically !new_W is redundant
-			else if ((state == IDLE_state && !new_W) || (state == X_state)) begin
+			else if ((state == IDLE_state && !new_W) || (state == X_state)) begin	  //perserve the old w while loading new x
 
 				state <= X_state;
 				
-				if (row_count == R-1 && col_count == C-1) begin
+				if (row_count == R-1 && col_count == C-1) begin	  
 					state <= Inputs_loaded_state;
                     inputs_loaded <= 1;
                     AXIS_TREADY <= 0;
