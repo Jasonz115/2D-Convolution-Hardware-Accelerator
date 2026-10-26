@@ -1,0 +1,8 @@
+AI usage part 1:
+
+-understanding the background knowledge of the MAC unit mainly convolution and accumulator to get a more understanding of it
+-systemverilog syntax 
+
+AI usage part 2:
+-syntax error (alot)
+-background knowledge of part 2 mainly understanding the different parameters W, X , B and K

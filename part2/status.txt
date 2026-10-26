@@ -1,0 +1,59 @@
+Part 1 status report:
+
+Simulation:
+both mac and mac pipe pass the simulation using the following test parameters:
+
+for pipe:               
+./simParams1 16 48 1 0
+./simParams1 2 4 1 0                
+./simParams1 31 80 1 0
+./simParams1 16 32 1 0
+./simParams1 8 80 1 0
+
+for unpipe:
+
+./simParams1 16 48 0 0
+./simParams1 2 4 0 0
+./simParams1 31 80 0 0
+./simParams1 16 32 0 0
+./simParams1 8 80 0 0
+
+The testbench checked the mac unit following requirement which are multiplication and accumulation behavior, signed arithmetic, initialization and reset behavior, input_valid control, arithmetic right shifting using Q, and saturation. It also check timing of results for the mac pipelined.
+
+Synthesis:
+
+Both mac and mac pipe sucessfully synthesized and met clock restriant. I tested the minimum clock period needed for each design to pass, for mac unpipe
+as long as it greater than 1.3ns it will not violate. For mac pipe as long it greater than 1.18 ns it will not violate. 
+
+Error:
+One warning we did get is the LINT-1 which was no longer reported after synthesis optimization when I put check_design after the compile ultra in the 
+nano runsynth.tcl
+where it 
+
+check_design
+compile_ultra
+check_design
+
+Part 2 status report:
+
+Part 2 Status Report
+
+The simulation test was successful for all the following paramater I tested
+
+./simParams2 24 9 8 4 1 1 0
+
+./simParams2 24 9 8 4 1 2 0
+
+./simParams2 24 9 8 4 1 3 0
+
+./simParams2 24 9 8 4 0.5 3 0
+./simParams2 24 9 8 4 0.1 3 0
+./simParams2 24 9 8 4 0.01 3 0
+./simParams2 24 9 8 4 0 3 0
+
+The testbench cover the 3 stages stages  to verify the input memory module under the provided testing scenarios. Additional tests used different AXIS_TVALID probabilities (1, 0.5, 0.1, 0.01, and 0) to check the design's behavior when input data is provided continuously, intermittently, or not at all.
+
+For synthesis testing with parameters WIDTH=24, R=9, C=8, K=4 the threshold clock period for our design to be met is 0.81 ns less than 0.81 ns it violated. The maximum clock frequency would be 1.235 GHz.  For parameters WIDTH=10, R=15, C=13, K=7 if it less than 1.18 ns than it violated. The maximum clock frequency is 0.847 GHz. Both configurations  synthesized and met timing at the minimum passing clock periods I mention.
+
+As for bug there were alot of syntax error, Memory address MUX being incorrect, Address counter control needing improvement/didn't fully accomplished/missing something, corrected Stage 2 S/Q, Stage 3 new_W wasn't fully implemented
+
