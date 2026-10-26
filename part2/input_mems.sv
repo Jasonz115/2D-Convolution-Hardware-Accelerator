@@ -51,7 +51,7 @@ module input_mems #(
       	W_state,
       	B_state,
       	X_state,
-      	Inputs_loaded_state,
+      	Inputs_loaded_state
     } state_t;
 
 // REGISTERS BELOW
@@ -73,9 +73,9 @@ module input_mems #(
 // SIGNALS BELOW
 
     logic [S_BITS-1:0] 	TUSER_S;
-    assign 				TUSER_S = AXIS_TUSER[S_BITS:1]
+    assign 				TUSER_S = AXIS_TUSER[S_BITS:1];
     logic [6:0] 		TUSER_Q;
-    assign 				TUSER_Q = AXIS_TUSER[S_BITS+7:S_BITS+1]
+    assign 				TUSER_Q = AXIS_TUSER[S_BITS+7:S_BITS+1];
     logic 				new_W;
     assign 				new_W = AXIS_TUSER[0];
   
@@ -133,14 +133,11 @@ module input_mems #(
 			B_reg <= 0;
 			Q_reg <= 0;
 
-            X_Data <= 0;
-            W_Data <= 0;
-
             AXIS_TREADY <= 1;
 
 		end else if (AXIS_TVALID && AXIS_TREADY) begin
 
-			if ((state == IDLE_State && new_W) || (state == W_state)) begin
+			if ((state == IDLE_state && new_W) || (state == W_state)) begin
 
 				state <= W_state;
 
@@ -149,10 +146,10 @@ module input_mems #(
 					row_count <= 0;
 					col_count <= 0;
 				end else if (col_count == K-1) begin
-					row_count++;
+					row_count <= row_count + 1;
 					col_count <= 0;
 				end else
-					col_count++;
+					col_count <= col_count + 1;
 
 				if (row_count == 0 && col_count == 0 && new_W) begin
 					S_reg <= TUSER_S;
@@ -161,7 +158,7 @@ module input_mems #(
 			end
 			
 			//Technically !new_W is redundant
-			else if ((state == IDLE_State && !new_W) || (state == X_state)) begin
+			else if ((state == IDLE_state && !new_W) || (state == X_state)) begin
 
 				state <= X_state;
 				
@@ -172,15 +169,15 @@ module input_mems #(
 					row_count <= 0;
 					col_count <= 0;
 				end else if (col_count == C-1) begin
-					row_count++;
+					row_count <= row_count + 1;
 					col_count <= 0;
 				end else
-					col_count++;      
+					col_count <= col_count +1;    
 			end
 
 			else if (state == B_state) begin
 				state <= X_state;
-				B_reg <= AXIS_TData;
+				B_reg <= AXIS_TDATA;
 			end
 		
 		//!AXIS is redundant but for clarity ig
