@@ -6,3 +6,6 @@ AI usage part 1:
 AI usage part 2:
 -syntax help 
 -background knowledge of part 2 mainly understanding the different parameters W, X , B and K
+-asked the difference between logic [][] X and logic [] x []
+-asked about parameters and cases, and logical "And" and "Or" syntax vs the arithmetic one
+-Asked about syntax for states
