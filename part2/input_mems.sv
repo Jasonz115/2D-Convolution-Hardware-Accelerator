@@ -24,6 +24,11 @@ module input_mems #(
 	output logic signed [WIDTH-1:0] W_data
 );  
 
+	logic [X_ADDR_BITS-1:0] X_addr;
+	logic [W_ADDR_BITS-1:0] W_addr;
+
+	logic X_wr_en;
+	logic W_wr_en;
   	memory #(
         .WIDTH(WIDTH),
         .SIZE(R*C)
@@ -78,7 +83,7 @@ module input_mems #(
     assign 				TUSER_Q = AXIS_TUSER[S_BITS+7:S_BITS+1];
     logic 				new_W;
     assign 				new_W = AXIS_TUSER[0];
-  
+  	
 
 
     always_comb begin			 //FSM
