@@ -79,11 +79,6 @@ module input_mems #(
     logic 				new_W;
     assign 				new_W = AXIS_TUSER[0];
   
-    logic [X_ADDR_BITS-1:0] X_addr;
-    logic [W_ADDR_BITS-1:0] W_addr;
-
-    logic X_wr_en;
-    logic W_wr_en;
 
 
     always_comb begin			 //FSM
