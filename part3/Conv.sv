@@ -6,6 +6,8 @@ module Conv #(
     localparam ACCW = $clog2(K*K*(128'd1 << (2*WIDTH-2)) + (1<<(WIDTH-1)))+1,
     localparam MAXS = ((R > C) ? R : C) - K + 1,
     localparam S_BITS = $clog2(MAXS+1)
+    localparam X_ADDR_BITS = $clog2(R*C),
+	localparam W_ADDR_BITS = $clog2(K*K) 
 )(
     input clk,
     input reset,
@@ -17,6 +19,20 @@ module Conv #(
     output OUTPUT_TVALID,
     input OUTPUT_TREADY
 );
+    //input_mem internal signal 
+
+logic inputs_loaded;
+logic compute_finished;	
+
+logic [S_BITS-1:0] S;
+logic signed [WIDTH-1:0] B; 
+logic [6:0] Q; 		 
+
+logic [X_ADDR_BITS-1:0] X_read_addr;
+logic [W_ADDR_BITS-1:0] W_read_addr;  
+
+logic signed [WIDTH-1:0] X_data;
+logic signed [WIDTH-1:0] W_data; 
 
     logic input_mem_loaded;
 
