@@ -19,7 +19,7 @@ module Conv #(
     output OUTPUT_TVALID,
     input OUTPUT_TREADY
 );
-    //input_mem internal signal 
+//input_mem internal signal and instantiations 
 
 logic inputs_loaded;
 logic compute_finished;	
@@ -32,7 +32,70 @@ logic [X_ADDR_BITS-1:0] X_read_addr;
 logic [W_ADDR_BITS-1:0] W_read_addr;  
 
 logic signed [WIDTH-1:0] X_data;
-logic signed [WIDTH-1:0] W_data; 
+logic signed [WIDTH-1:0] W_data; 		  
+
+logic init_acc, input_valid;
+
+input_mems # ( .WIDTH(WIDTH), .R(R), .K(K), .C(C) ) 
+u_input_mems (
+	.clk(clk),
+	.rst(rst),
+	.B(B),				 
+	.C(C),
+	.Q(Q),	
+	.input_loaded(input_loaded)
+	.compute_finished(compute_finished), 
+	.X_read_addr(X_read_addr),
+	.W_read_addr(W_read_addr),
+	.X_data(X_data),
+	.W_data(W_data),
+	.AXIS_TDATA(INPUT_TDATA),	 //carry input data
+	.AXIS_TUSER(INPUT_TUSER),		 //carry additional info
+	.AXIS_TREADY(INPUT_TREADY),	// ready to accept data
+	.AXIS_TVALID(INPUT_TVALID)	  // ensure input data is valid	  
+);		  
+
+//mac_pipe internal signal and instantiations
+logic signed [WIDTH-1:0] input0, input1, init_value;
+logic signed [WIDTH-1:0] out;
+logic clk, reset, init_acc, input_valid;
+
+mac_pipe # (.WIDTH(WIDTH), .ACCW(ACCW) )
+u_mac_pipe (
+.input0(input0),
+.input1(input1),
+.init_value(init_value),
+.Q(Q),
+.out(out),
+.clk(clk),
+.reset(reset),
+.init_acc(B),
+.input_valid(input_valid)
+);	   	
+
+
+//fifo_out internal signal and instantiations
+
+logic [WIDTH-1:0]IN_AXIS_TDATA;
+logic IN_AXIS_TVALID;
+logic IN_AXIS_TREADY;
+logic [WIDTH-1:0] OUT_AXIS_TDATA;
+logic OUT_AXIS_TVALID;
+logic OUT_AXIS_TREADY;  
+		
+fifo_out # (.WIDTH(WIDTH), 
+			.DEPTH(DEPTH) 
+			)
+u_fifo_out (	
+.clk(clk),
+.reset(reset),
+.IN_AXIS_TDATA(out),
+.IN_AXIS_TVALID(IN_AXIS_TVALID),
+.IN_AXIS_TREADY(IN_AXIS_TREADY),
+.OUT_AXIS_TDATA(OUTPUT_TDATA),
+.OUT_AXIS_TVALID(OUTPUT_TVALID),
+.OUT_AXIS_TREADY(OUTPUT_TREADY)
+);
 
     logic input_mem_loaded;
 
