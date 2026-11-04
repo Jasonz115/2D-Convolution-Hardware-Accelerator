@@ -95,10 +95,10 @@ u_fifo_out (
 .OUT_AXIS_TDATA(OUTPUT_TDATA),
 .OUT_AXIS_TVALID(OUTPUT_TVALID),
 .OUT_AXIS_TREADY(OUTPUT_TREADY)
-);
+);	 
 
 
-	logic [R_bits-1:0] r;
+logic [R_bits-1:0] r;
 logic [C_bits-1:0] c;
 logic [K_bits-1:0] i j;
 
@@ -151,8 +151,6 @@ always_ff @(posedge clk) begin	  //this block help traverse through the output m
     end
 end
 
-
-
 	
 always_comb begin
 	next_state = state; 
@@ -170,7 +168,7 @@ always_comb begin
 	end 
 	INIT_MAC : begin  
 		init_acc = 1;	// initalize accum with b
-		input_valid = 0;	// prevents the MAC from accumulating a new product during initialization
+		input_valid = 0;	// prevents the MAC from accumulating a new product 
 		next_state = READ_MEM;
 	end
 	
@@ -190,7 +188,7 @@ always_comb begin
 	end
 	
 	WAIT_MAC : begin  //waiting for final accum	before sending the completed convolution result to the FIFO.
-		input_valid = 0;
+		input_valid = 0;	 // remain zero, prevent new products from entering the pipeline, while the previous product completes its accumulation
 		next_state = WRITE_FIFO;
 	end 
 	
@@ -212,30 +210,20 @@ always_comb begin
 		next_state = IDLE;
 	end	
 end 
+		
+	
 
-    logic input_mem_loaded;
+		
+		
+		
+		
+		
+		
+	end case;
+end 
+			
 
-    mac_pipe # (
 
-    ) mac_unit (
-
-    );
-
-    inputs_mems # (
-
-    ) mem_unit (
-        .AXIS_TDATA(INPUT_TDATA),
-        .AXIS_TUSER(INPUT_TUSER),
-        .AXIS_TVALID(INPUT_TVALID),
-        .AXIS_TREADY(INPUT_TREADY),
-        .inputs_loaded(input_mem_loaded)
-    );
-
-    fifo_out # (
-
-    ) fifo_unit (
-
-    );
 
     typedef enum logic [1:0] {
         IDLE_state, //not sure if this is needed yet
