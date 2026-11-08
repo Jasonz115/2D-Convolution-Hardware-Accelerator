@@ -56,20 +56,19 @@ u_input_mems (
 );		  
 
 //mac_pipe internal signal and instantiations
-logic signed [WIDTH-1:0] input0, input1, init_value;
 logic signed [WIDTH-1:0] out;
 logic clk, reset, init_acc, input_valid;
 
 mac_pipe # (.WIDTH(WIDTH), .ACCW(ACCW) )
 u_mac_pipe (
-.input0(input0),
-.input1(input1),
-.init_value(init_value),
+.input0(X_data),
+.input1(W_data),
+.init_value(B),
 .Q(Q),
 .out(out),
 .clk(clk),
 .reset(reset),
-.init_acc(B),
+.init_acc(init_acc),
 .input_valid(input_valid)
 );	   	
 
@@ -98,9 +97,13 @@ u_fifo_out (
 );	 
 
 
+localparam R_BITS = $clog2(R);
+localparam C_BITS = $clog2(C);
+localparam K_BITS = $clog2(K);
+
 logic [R_bits-1:0] r;
 logic [C_bits-1:0] c;
-logic [K_bits-1:0] i j;
+logic [K_bits-1:0] i, j;
 
 assign X_read_addr = (r*S + i)*C + (c*S+j);	  //
 assign W_read_addr = i*K + j; 
@@ -155,15 +158,18 @@ end
 always_comb begin
 	next_state = state; 
 	input_valid = 0;
-	advance_kernel = 0;			//default assignment for advance_kernel		 
+	advance_kernel = 0;			//default assignment 	 
 	IN_AXIS_TVALID = 0;
 	reset_kernel = 0;
-	advance_output = 0;
+	advance_output = 0;	 
+	init_acc = 0;
+	compute_finished = 0;
+	reset_output = 0;
 	
 	
-	case state 
+	case (state) 
 		IDLE_state : begin 			 //waiting for input loaded state to be asserted 
-			if (input_loaded = 1)  
+			if (inputs_loaded = 1)  
 				next_state = INIT_MAC;
 	end 
 	INIT_MAC : begin  
@@ -176,76 +182,65 @@ always_comb begin
     	next_state = MAC_CALC; // 	
 	end	  
 	
-	MAC_CALC : begin	 //	current operands are being issued to the MAC
-		input_valid = 1;
-		if (i == K-1 && j == K-1)
-			next_state = WAIT_MAC;
-		end
-		else begin
-			advance_kernel = 1;	  
-			next_state = READ_MEM;	  //keep going back to read_mem until reaching final kernel	element
-		end 
-	end
+	MAC_CALC: begin			  //	current operands are being issued to the MAC
+    input_valid = 1;
+
+    if (i == K-1 && j == K-1) begin
+        next_state = WAIT_MAC;
+    end
+    else begin
+        advance_kernel = 1;
+        next_state = READ_MEM; //keep going back to read_mem until reaching final kernel	element
+    end
+end
 	
 	WAIT_MAC : begin  //waiting for final accum	before sending the completed convolution result to the FIFO.
 		input_valid = 0;	 // remain zero, prevent new products from entering the pipeline, while the previous product completes its accumulation
 		next_state = WRITE_FIFO;
 	end 
 	
-	WRITE_FIFO : begin 
-		IN_AXIS_TVALID = 1;
-		if (IN_AXIS_TVALID && IN_AXIS_TREADY) begin
-			reset_kernel = 1; 
-			
-		if (r == Rout - 1 && c == Cout -1)	
-			next_state = DONE;
-		else begin
-			advance_output = 1;
-			next_state = INIT_MAC;
-		end
-	end	  
-	
-	DONE : begin 
-		compute_finished = 1;
-		next_state = IDLE;
-	end	
-end 
-		
-	
+WRITE_FIFO: begin
+    IN_AXIS_TVALID = 1;
 
-		
-		
-		
-		
-		
-		
-	end case;
-end 
-			
+    if (IN_AXIS_TREADY) begin
+        reset_kernel = 1;
 
-
-
-    typedef enum logic [1:0] {
-        IDLE_state, //not sure if this is needed yet
-        Write_state,
-        Read_and_Execute_state,
-        Done_state
-    } state_t;
-
-    state_t state;
-
-
-
-
-    always_ff @(posedge clk) begin
-        if (reset) begin
-            state <= Write_state;
-        end else if (state == Write_state && input_mem_loaded) begin
-            state <= Read_and_Execute_state;
+        if (r == Rout-1 && c == Cout-1)
+            next_state = DONE;
+        else begin
+            advance_output = 1;
+            next_state = INIT_MAC;
         end
     end
+end
+
+DONE: begin
+    compute_finished = 1;
+    reset_output = 1;
+    next_state = IDLE_STATE;
+end
+
+default: next_state = IDLE_STATE;
+
+endcase		
+
+typedef enum logic [2:0] {	//defines the states fsm
+    IDLE_STATE,
+    INIT_MAC,
+    READ_MEM,
+    MAC_CALC,
+    WAIT_MAC,
+    WRITE_FIFO,
+    DONE
+} state_t;	
+
+state_t state, next_state;	 //declares two variables of that type	 
+
+always_ff @(posedge clk) begin												  
+	if (reset)
+		state <= IDLE;
+	else 
+	  	state <= next_state;
+end
 
 
-
-    //I already have example logic of row major to address logic in inputs_mems
-    //Just look at that for inspiration
