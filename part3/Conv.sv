@@ -1,8 +1,8 @@
 module Conv #(
-    parameter WIDTH = 24,
-    parameter R = 16,
-    parameter C = 17,
-    parameter K = 9,
+    parameter WIDTH = 12,
+    parameter R = 9,
+    parameter C = 8,
+    parameter K = 5,
     localparam ACCW = $clog2(K*K*(128'd1 << (2*WIDTH-2)) + (1<<(WIDTH-1)))+1,
     localparam MAXS = ((R > C) ? R : C) - K + 1,  
 	localparam DEPTH = C-K+1,
