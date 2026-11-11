@@ -29,7 +29,9 @@ end
 //we need to delay the timings for the input_valid a cycle too
 logic input_valid_reg;
 always_ff @(posedge clk) begin
-	input_valid_reg <= input_valid;
+		input_valid_reg = 0;
+	else 
+		input_valid_reg <= input_valid;
 end
 				
 always_ff @(posedge clk) begin //accumm	 
