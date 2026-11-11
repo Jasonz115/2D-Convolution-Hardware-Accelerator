@@ -4,8 +4,9 @@ module Conv #(
     parameter C = 17,
     parameter K = 9,
     localparam ACCW = $clog2(K*K*(128'd1 << (2*WIDTH-2)) + (1<<(WIDTH-1)))+1,
-    localparam MAXS = ((R > C) ? R : C) - K + 1,
-    localparam S_BITS = $clog2(MAXS+1)
+    localparam MAXS = ((R > C) ? R : C) - K + 1,  
+	localparam DEPTH = C-K+1,
+    localparam S_BITS = $clog2(MAXS+1),
     localparam X_ADDR_BITS = $clog2(R*C),
 	localparam W_ADDR_BITS = $clog2(K*K) 
 )(
@@ -39,11 +40,11 @@ logic init_acc, input_valid;
 input_mems # ( .WIDTH(WIDTH), .R(R), .K(K), .C(C) ) 
 u_input_mems (
 	.clk(clk),
-	.rst(rst),
 	.B(B),				 
-	.C(C),
 	.Q(Q),	
-	.input_loaded(input_loaded)
+	.reset(reset),
+	.S(S),
+	.inputs_loaded(inputs_loaded),
 	.compute_finished(compute_finished), 
 	.X_read_addr(X_read_addr),
 	.W_read_addr(W_read_addr),
@@ -57,7 +58,6 @@ u_input_mems (
 
 //mac_pipe internal signal and instantiations
 logic signed [WIDTH-1:0] out;
-logic clk, reset, init_acc, input_valid;
 
 mac_pipe # (.WIDTH(WIDTH), .ACCW(ACCW) )
 u_mac_pipe (
@@ -96,14 +96,13 @@ u_fifo_out (
 .OUT_AXIS_TREADY(OUTPUT_TREADY)
 );	 
 
-
 localparam R_BITS = $clog2(R);
 localparam C_BITS = $clog2(C);
 localparam K_BITS = $clog2(K);
 
-logic [R_bits-1:0] r;
-logic [C_bits-1:0] c;
-logic [K_bits-1:0] i, j;
+logic [R_BITS-1:0] r;
+logic [C_BITS-1:0] c;
+logic [K_BITS-1:0] i, j;
 
 assign X_read_addr = (r*S + i)*C + (c*S+j);	  //
 assign W_read_addr = i*K + j; 
@@ -112,6 +111,23 @@ logic reset_kernel;	  //resets both i and j counters before processing another o
 logic advance_output;	//counter when the r and c counters
 logic reset_output; //reset both r and c counters before processing another output
 
+//convolution output dimension equations
+logic [31:0] Rout, Cout;	  
+assign Rout = (R-K)/((S > 0) === 1'b1 ? S : 1) + 1;
+assign Cout = (C-K)/((S > 0) === 1'b1 ? S : 1) + 1;
+
+
+typedef enum logic [2:0] {	//defines the states fsm
+    IDLE_STATE,
+    INIT_MAC,
+    READ_MEM,
+    MAC_CALC,
+    WAIT_MAC,
+    WRITE_FIFO,
+    DONE
+} state_t;	
+
+state_t state, next_state;	 //declares two variables of that type	 
 
 
 always_ff @(posedge clk) begin	 //this block help traverse through the kernel
@@ -154,7 +170,7 @@ always_ff @(posedge clk) begin	  //this block help traverse through the output m
     end
 end
 
-	
+
 always_comb begin
 	next_state = state; 
 	input_valid = 0;
@@ -168,8 +184,8 @@ always_comb begin
 	
 	
 	case (state) 
-		IDLE_state : begin 			 //waiting for input loaded state to be asserted 
-			if (inputs_loaded = 1)  
+		IDLE_STATE : begin 			 //waiting for input loaded state to be asserted 
+			if (inputs_loaded)  
 				next_state = INIT_MAC;
 	end 
 	INIT_MAC : begin  
@@ -222,25 +238,16 @@ end
 
 default: next_state = IDLE_STATE;
 
-endcase		
+endcase		 
 
-typedef enum logic [2:0] {	//defines the states fsm
-    IDLE_STATE,
-    INIT_MAC,
-    READ_MEM,
-    MAC_CALC,
-    WAIT_MAC,
-    WRITE_FIFO,
-    DONE
-} state_t;	
+end
 
-state_t state, next_state;	 //declares two variables of that type	 
 
 always_ff @(posedge clk) begin												  
 	if (reset)
-		state <= IDLE;
+		state <= IDLE_STATE;
 	else 
 	  	state <= next_state;
 end
 
-
+endmodule 
