@@ -1,4 +1,6 @@
-AI usage:
+AI Usage — Part 1: MAC Unit
 
--understanding the background knowledge of the MAC unit mainly convolution and accumulator to get a more understanding of it
--systemverilog syntax 
+Student: Jason Zheng
+AI Tool: ChatGPT
+
+October 14, 2026 — Used ChatGPT to understand the background knowledge of the MAC unit, particularly convolution, multiplication, accumulation, signed arithmetic, and saturation.
