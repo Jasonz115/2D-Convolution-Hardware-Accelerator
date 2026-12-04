@@ -14,8 +14,7 @@ AI Usage — Part 2: Input Memory Module
 Student: Jason Zheng
 AI Tool: ChatGPT
 
-October 18, 2026 — To understand the background knowledge of Part 2, the purpose of the W and X matrices, bias B, kernel size K, stride S, and scaling factor Q.
+October 18, 2026 — To understand the background knowledge of Part 2, the purpose of the W and X matrices, bias B, kernel size K, stride S, and scaling factor Q and to understand the differences between packed and unpacked arrays (logic [][] X and logic [] X []).
 
-October 18, 2026 — To understand AXI-Stream handshaking, synchronous memory operations, and the purpose of finite state machines (FSMs).
-
-October 26, 2026 — To understand SystemVerilog syntax, particularly the differences between packed and unpacked arrays (logic [][] X and logic [] X []).
+Student: Andy Zhou
+AI Tool: None
