@@ -3,8 +3,8 @@ AI Usage — Part 1: MAC Unit
 Student: Jason Zheng
 AI Tool: ChatGPT
 
-October 14, 2026 — Used ChatGPT to understand the background knowledge of the MAC unit, particularly convolution, multiplication, accumulation, signed arithmetic, and saturation.
-October 14, 2026 — Used ChatGPT to understand SystemVerilog syntax, mainly example of continuous assignments and conditional statements
+October 14, 2026 — To understand the background knowledge of the MAC unit, particularly convolution, multiplication, accumulation, signed arithmetic, and saturation.
+October 14, 2026 — To understand SystemVerilog syntax, mainly example of continuous assignments and conditional statements
 
 Student: Andy Zhou
 AI Tool: None
