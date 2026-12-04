@@ -5,3 +5,6 @@ AI Tool: ChatGPT
 
 October 14, 2026 — Used ChatGPT to understand the background knowledge of the MAC unit, particularly convolution, multiplication, accumulation, signed arithmetic, and saturation.
 October 14, 2026 — Used ChatGPT to understand SystemVerilog syntax, continuous assignments and conditional statements
+
+Student: Andy Zhou
+AI Tool: None
