@@ -1,8 +1,3 @@
 Part 3: Convolution Design
 
-Student: Jason Zheng
-AI Tool: ChatGPT 
-Date: November 11, 2026
-
--To better understand memory addressing, and module integration. Asked about FSM operation, synchronous memory timing, MAC pipeline timing, and FIFO handshakes.
-
+-Jason Zheng, Novemeber 11, I asked chatgpt the following questions how to integrate several modules and instantiating syntax in system verilog. To understand the memory addressing equations and it relate to travesling through a kernel. Some of the compilation errors involving capitalization, duplicate declarations, and syntax.
