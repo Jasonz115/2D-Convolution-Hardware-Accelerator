@@ -57,7 +57,7 @@ As for bug there were alot of syntax error, Memory address MUX being incorrect, 
 
 Part 3 Status Report:
 
-**Simulation:**
+Simulation:
 
 The convolution design successfully passed simulation using the following test parameters:
 
