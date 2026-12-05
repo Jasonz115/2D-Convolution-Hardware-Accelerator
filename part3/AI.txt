@@ -1,0 +1,7 @@
+AI Usage — Part 3: Convolution Design
+
+Student: Jason Zheng
+AI Tool: ChatGPT (OpenAI)
+Date: November 11, 2026
+
+-To better understand memory addressing, and module integration. Asked about FSM operation, synchronous memory timing, MAC pipeline timing, and FIFO handshakes.
