@@ -79,10 +79,9 @@ Synthesis:
 
 All three configurations was sucessful and met timing at the following minimum clock periods:
 
-- WIDTH=12, R=9, C=8, K=5: 1.16 ns (862.07 MHz)
-- WIDTH=18, R=9, C=8, K=5: 1.34 ns (746.27 MHz)
-- WIDTH=24, R=16, C=17, K=9: 1.64 ns (609.76 MHz)
-
+WIDTH=12, R=9, C=8, K=5: 1.16 ns (862.07 MHz)
+WIDTH=18, R=9, C=8, K=5: 1.34 ns (746.27 MHz)
+WIDTH=24, R=16, C=17, K=9: 1.64 ns (609.76 MHz)
 Synthesis was performed using the updated input_mems module from Part 2, where the address calculations W_addr = row_count * K + col_count and X_addr = row_count * C + col_count were replaced with sequential address counters. The mac_pipe also got updated with making sure to reset the init_valid_reg signal.
 
 Errors/Warning:
