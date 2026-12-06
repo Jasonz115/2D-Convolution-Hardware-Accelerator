@@ -59,7 +59,7 @@ Part 3 Status Report:
 
 Simulation:
 
-The convolution design successfully passed simulation using the following test parameters:
+The convolution design successfully passed simulation with out any problemsusing the following test parameters:
 
 Design 1:
 
@@ -72,8 +72,6 @@ Design 2:
 ./simParams3 24 16 17 9 0.1 0.1 0
 ./simParams3 24 16 17 9 0.5 0.5 0
 ./simParams3 24 16 17 9 1 1 0
-
-All six simulations sucessfully pass the 10000 convolution test.
 
 Synthesis:
 
