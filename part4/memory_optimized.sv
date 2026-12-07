@@ -3,7 +3,7 @@ module memory_optimized #(
     localparam LOGSIZE=$clog2(SIZE)
 )(
     input [WIDTH-1:0]           data_in,
-    output logic [WIDTH-1:0]    data_out[SIZE-1:0],
+	output logic signed [WIDTH-1:0] data_out[SIZE-1:0],
     input [LOGSIZE-1:0]         addr,
     input                       clk, wr_en
 );
