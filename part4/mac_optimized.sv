@@ -3,7 +3,6 @@ module mac_optimized #(
 	parameter ACCW = 48,
 	parameter K,
 	localparam ADDER_LEVELS = $clog2(K*K),
-	//localparam ADDER_REGISTER_COUNT = (K*K+1)/2
 	localparam ADDER_REGISTER_COUNT = 2**ADDER_LEVELS
 )(
 	input signed [WIDTH-1:0] init_value,
@@ -90,7 +89,5 @@ module mac_optimized #(
 	always_comb begin
 		output_valid = input_valid_reg[ADDER_LEVELS];
 	end
-
-
 
 endmodule
