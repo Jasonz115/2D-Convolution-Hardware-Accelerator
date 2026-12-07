@@ -184,6 +184,7 @@ always_ff @(posedge clk) begin
     end
 end
 
+// FSM
 always_comb begin
     next_state     = state;
     init_acc       = 0;
