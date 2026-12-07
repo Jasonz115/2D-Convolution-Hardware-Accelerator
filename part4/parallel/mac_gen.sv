@@ -16,19 +16,21 @@ module mac_gen #(
     input clk, reset, init_acc, input_valid
 );
 
-    genvar i, j;
+    genvar i, j, m, n;
     generate
         for (i = 0; i < Rout; i++) begin: row_loop
             for (j = 0; j < Cout; j++) begin: col_loop
-                
+
                 logic signed [WIDTH-1:0] input0_local [K*K];
-                for (int m = 0; m < K; m++) begin
-                    for (int n = 0; n < K; n++) begin
-                        input0_local[m*K + n] = input0[(i*S + m)*C + (j*S + n)];
+
+                // wire the K x K window at output position (i, j)
+                for (m = 0; m < K; m++) begin: win_row
+                    for (n = 0; n < K; n++) begin: win_col
+                        assign input0_local[m*K + n] = input0[(i*S + m)*C + (j*S + n)];
                     end
                 end
 
-                mac_optimized # (
+                mac_optimized #(
                     .WIDTH(WIDTH),
                     .ACCW(ACCW),
                     .K(K)
@@ -44,7 +46,7 @@ module mac_gen #(
                     .init_acc(init_acc),
                     .input_valid(input_valid)
                 );
-            end
-        end
+            end    
+        end          
     endgenerate
 endmodule
