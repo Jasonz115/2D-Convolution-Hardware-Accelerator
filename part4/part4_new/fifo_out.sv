@@ -26,6 +26,9 @@ module fifo_out #(
     assign wr_en = (IN_AXIS_COUNT != 0) && IN_AXIS_TREADY;
     assign IN_AXIS_TREADY = (capacity >= IN_AXIS_COUNT);
 
+    logic [$clog2(2*DEPTH+1)-1:0] head_sum;
+    assign head_sum = head + IN_AXIS_COUNT;
+
     // Memory instance. This memory has one write port and one read port.
     memory_dual_port #(WIDTH, DEPTH) mem(.clk(clk), .data_in(IN_AXIS_TDATA), .data_out(OUT_AXIS_TDATA), 
                                         .write_addr(head), .read_addr(rd_addr), .wr_en(wr_en), .data_count(IN_AXIS_COUNT));
@@ -38,7 +41,9 @@ module fifo_out #(
             head <= 0;        
         else begin
             if (wr_en)
-                head <= (head + IN_AXIS_COUNT) % DEPTH;
+                head <= (head_sum >= DEPTH)
+                ? head_sum - DEPTH
+                : head_sum;
         end
     end
 
@@ -105,14 +110,19 @@ module memory_dual_port #(
 
         if (wr_en) begin
             for (int i = 0; i < SIZE; i++) begin
-                if (i < data_count)
-                    mem[(write_addr + i) % SIZE] <= data_in[i];
-            end
+                if (i < data_count) begin
+                    if (write_addr + i >= SIZE) begin
+                        mem[write_addr + i - SIZE] <= data_in[i];
 
-           for (int i = 0; i < SIZE; i++) begin
-                if (i < data_count &&
-                    read_addr == ((write_addr + i) % SIZE))
-                    data_out <= data_in[i];
+                        if (read_addr == write_addr + i - SIZE)
+                            data_out <= data_in[i];
+                    end else begin
+                        mem[write_addr + i] <= data_in[i];
+
+                        if (read_addr == write_addr + i)
+                            data_out <= data_in[i];
+                    end
+                end
             end
         end
     end
