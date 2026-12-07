@@ -1,3 +1,4 @@
+// (PARALLEL ONLY)
 module Conv #(
     parameter WIDTH = 12,
     parameter R = 9,
