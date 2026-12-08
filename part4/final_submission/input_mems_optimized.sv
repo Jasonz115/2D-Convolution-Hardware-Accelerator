@@ -83,7 +83,7 @@ module input_mems #(
     logic new_W;
     assign new_W = AXIS_TUSER[0];
 
-    always_comb begi
+    always_comb begin
 
         W_wr_en = 0;
         X_wr_en = 0;
