@@ -13,7 +13,7 @@ logic signed [ACCW-1:0] accumulator;	//the accum memory
 logic signed [2*WIDTH-1:0] product;	 //product memory  cause it has to be 2*WIDTH
 
 always_comb begin
-	product = input0 * input1;  //calculate the product of MAC operation	out side the memory cause different memory size
+	product = input0 * input1;  //calculate the product of MAC operation
 end
 
 logic signed[2*WIDTH-1:0] pipe_reg;
