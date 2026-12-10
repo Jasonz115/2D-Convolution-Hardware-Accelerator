@@ -46,8 +46,8 @@ always_ff @(posedge clk) begin //accumm
 	
 end
 
-logic [6:0] Q_reg;	//stores the previous Q value
-logic [6:0] Q_reg2;	//Needed since we added the pipe_reg for product, delaying by 1 cycle
+logic [6:0] Q_reg;	//stores the Q value assiocated with the value in pipe_reg
+	logic [6:0] Q_reg2;	//stores the delayed shift amount to synchronize it with the updated accumulator result.
 
 always_ff @(posedge clk) begin // Q register
 	if (reset == 1) 
