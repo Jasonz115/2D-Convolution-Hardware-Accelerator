@@ -195,7 +195,7 @@ always_comb begin
 		next_state = READ_MEM;
 	end
 	
-	READ_MEM: begin		 	//memory needs the current addresses
+	READ_MEM: begin		 	//give the memories enough to produce the operand corresponding to current addresses
     	next_state = MAC_CALC; // 	
 	end	  
 	
