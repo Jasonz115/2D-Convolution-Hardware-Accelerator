@@ -113,6 +113,7 @@ logic reset_output; //reset both r and c counters before processing another outp
 
 //convolution output dimension equations
 logic [31:0] Rout, Cout;	  
+//check if S is 0/X, if it is  divisor temp set to 1 to prevent division by zero before a valid stride value is received
 assign Rout = (R-K)/((S > 0) === 1'b1 ? S : 1) + 1;
 assign Cout = (C-K)/((S > 0) === 1'b1 ? S : 1) + 1;
 
