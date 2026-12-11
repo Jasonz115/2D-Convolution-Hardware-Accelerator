@@ -104,8 +104,8 @@ logic [R_BITS-1:0] r;
 logic [C_BITS-1:0] c;
 logic [K_BITS-1:0] i, j;
 
-assign X_read_addr = (r*S + i)*C + (c*S+j);	  //
-assign W_read_addr = i*K + j; 
+assign X_read_addr = (r*S + i)*C + (c*S+j);	  //the read input addresses calculation
+assign W_read_addr = i*K + j; //read kernel addresses calculation
 logic advance_kernel;  //controls when the i and j counters increment	 
 logic reset_kernel;	  //resets both i and j counters before processing another output
 logic advance_output;	//counter when the r and c counters
