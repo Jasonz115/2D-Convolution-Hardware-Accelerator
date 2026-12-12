@@ -1,2 +1,9 @@
-# ESE507_Proj
-Group Members: Andy Zhou, Jason Zheng
+- Project overview
+- Hardware architecture and block diagram
+- Part 1: Pipelined MAC unit
+- Part 2: Input memory and AXI-Stream interface
+- Part 3: Integrated convolution accelerator
+- Part 4: Parallelized arithmetic optimization
+- Simulation and verification results
+- Synthesis and PPA results
+- Individual contributions and team credits
